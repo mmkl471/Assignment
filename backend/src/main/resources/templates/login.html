@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>无人机信息管理系统 - 登录</title>
+    <link rel="stylesheet" th:href="@{/static/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/static/css/scifi.css}">
+</head>
+<body>
+<div class="scifi-login-wrapper">
+    <div class="scifi-login-box animate-in">
+        <!-- Logo & Title -->
+        <div class="login-header">
+            <span class="logo-icon">✈</span>
+            <h1>UAV SYSTEM</h1>
+            <div class="subtitle">无人机信息管理系统</div>
+        </div>
+
+        <!-- Login Panel -->
+        <div class="login-panel">
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+            <form method="post" action="/login">
+                <div class="form-group">
+                    <label>用户名 / Username</label>
+                    <input type="text" name="username" class="form-control" placeholder="请输入用户名" autofocus>
+                </div>
+                <div class="form-group">
+                    <label>密码 / Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="请输入密码">
+                </div>
+                <button type="submit" class="btn btn-primary login-btn">
+                    系 统 登 录
+                </button>
+            </form>
+
+            <div class="deco-line"></div>
+            <div style="text-align:center; color: var(--text-muted); font-size: 11px; font-family: var(--font-display); letter-spacing: 2px;">
+                SECURE ACCESS // AUTHORIZED PERSONNEL ONLY
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

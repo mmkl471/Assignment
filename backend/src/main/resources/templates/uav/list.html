@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>无人机信息管理 - 列表</title>
+    <link rel="stylesheet" th:href="@{/static/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/static/css/scifi.css}">
+</head>
+<body>
+<!-- 导航栏 -->
+<nav class="navbar navbar-default">
+    <div class="container-fluid">
+        <div class="navbar-header">
+            <span class="navbar-brand">✈ UAV SYSTEM</span>
+        </div>
+        <ul class="nav navbar-nav navbar-right">
+            <li><a href="/logout">⏻ 退出系统</a></li>
+        </ul>
+    </div>
+</nav>
+
+<div class="container-fluid" style="padding: 20px;">
+    <!-- 搜索区 -->
+    <div class="panel animate-in animate-in-delay-1">
+        <div class="panel-heading">
+            <i class="glyphicon glyphicon-search" style="margin-right:8px;"></i> 搜索过滤
+        </div>
+        <div class="panel-body">
+            <form method="get" action="/uav/list" class="form-inline">
+                <div class="form-group" style="margin-right:12px;">
+                    <input type="text" name="model" class="form-control" placeholder="型号"
+                           th:value="${query.model}" style="width:160px;">
+                </div>
+                <div class="form-group" style="margin-right:12px;">
+                    <input type="text" name="uavCode" class="form-control" placeholder="注册编号"
+                           th:value="${query.uavCode}" style="width:160px;">
+                </div>
+                <div class="form-group" style="margin-right:12px;">
+                    <select name="status" class="form-control" style="width:140px;">
+                        <option value="">全部状态</option>
+                        <option value="1" th:selected="${query.status == 1}">正常</option>
+                        <option value="0" th:selected="${query.status == 0}">停用</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="glyphicon glyphicon-search"></i> 搜索
+                </button>
+                <a href="/uav/add" class="btn btn-success" style="margin-left:8px;">
+                    <i class="glyphicon glyphicon-plus"></i> 新增
+                </a>
+            </form>
+        </div>
+    </div>
+
+    <!-- 数据表格 -->
+    <div class="panel animate-in animate-in-delay-2">
+        <div class="panel-heading">
+            无人机列表 // TOTAL: <span th:text="${page.total}">0</span>
+        </div>
+        <div class="panel-body" style="padding:0;">
+            <table class="table table-bordered table-hover table-striped" style="margin-bottom:0;">
+                <thead>
+                <tr>
+                    <th>注册编号</th>
+                    <th>型号</th>
+                    <th>制造商</th>
+                    <th>载重(kg)</th>
+                    <th>高度(m)</th>
+                    <th>续航(min)</th>
+                    <th>状态</th>
+                    <th>创建时间</th>
+                    <th width="160">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="uav : ${page.rows}">
+                    <td>
+                        <span class="data-value" th:text="${uav.uavCode}"></span>
+                        <span class="ai-badge" th:if="${uav.aiGenerated == 1}">AI</span>
+                    </td>
+                    <td th:text="${uav.model}"></td>
+                    <td th:text="${uav.manufacturer ?: '-'}"></td>
+                    <td th:text="${uav.maxPayload ?: '-'}"></td>
+                    <td th:text="${uav.maxAltitude ?: '-'}"></td>
+                    <td th:text="${uav.maxFlightTime ?: '-'}"></td>
+                    <td>
+                        <span th:if="${uav.status == 1}">
+                            <span class="status-dot online"></span>
+                            <span class="label label-success">正常</span>
+                        </span>
+                        <span th:if="${uav.status == 0}">
+                            <span class="status-dot offline"></span>
+                            <span class="label label-danger">停用</span>
+                        </span>
+                    </td>
+                    <td th:text="${uav.createdAt}" style="color: var(--text-secondary); font-size:13px;"></td>
+                    <td>
+                        <a th:href="@{/uav/edit/{id}(id=${uav.id})}" class="btn btn-primary btn-xs">
+                            <i class="glyphicon glyphicon-edit"></i> 编辑
+                        </a>
+                        <button class="btn btn-danger btn-xs" th:data-id="${uav.id}"
+                                onclick="deleteUav(this)" style="margin-left:4px;">
+                            <i class="glyphicon glyphicon-trash"></i> 删除
+                        </button>
+                    </td>
+                </tr>
+                <tr th:if="${page.rows.empty}">
+                    <td colspan="9" class="text-center text-muted" style="padding:40px;">
+                        // NO DATA FOUND
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- 分页 -->
+        <div class="panel-footer text-right" th:if="${page.pages > 1}">
+            <ul class="pagination pagination-sm" style="margin:0">
+                <li th:classappend="${page.pageNum == 1} ? 'disabled'">
+                    <a th:href="@{/uav/list(pageNum=${page.pageNum - 1}, model=${query.model}, uavCode=${query.uavCode}, status=${query.status})}">&laquo;</a>
+                </li>
+                <li th:each="i : ${#numbers.sequence(1, page.pages)}"
+                    th:classappend="${i == page.pageNum} ? 'active'">
+                    <a th:href="@{/uav/list(pageNum=${i}, model=${query.model}, uavCode=${query.uavCode}, status=${query.status})}"
+                       th:text="${i}"></a>
+                </li>
+                <li th:classappend="${page.pageNum == page.pages} ? 'disabled'">
+                    <a th:href="@{/uav/list(pageNum=${page.pageNum + 1}, model=${query.model}, uavCode=${query.uavCode}, status=${query.status})}">&raquo;</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/static/js/jquery.min.js}"></script>
+<script th:src="@{/static/js/bootstrap.min.js}"></script>
+<script>
+function deleteUav(btn) {
+    if (!confirm('确认删除该无人机记录？')) return;
+    var id = btn.getAttribute('data-id');
+    fetch('/api/uav/' + id, { method: 'DELETE' })
+        .then(res => res.json())
+        .then(data => {
+            if (data.code === 200) {
+                alert('删除成功');
+                location.reload();
+            } else {
+                alert('删除失败：' + data.msg);
+            }
+        });
+}
+</script>
+</body>
+</html>

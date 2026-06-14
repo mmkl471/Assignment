@@ -1,42 +1,38 @@
-# uav-frontend
+﻿# UAV Management System - 无人机智能管理系统
 
-This template should help get you started developing with Vue 3 in Vite.
+## 项目结构
 
-## Recommended IDE Setup
-
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
-npm install
+```
+├── backend/     # 后端代码（Spring Boot + MyBatis + Shiro + PostgreSQL）
+└── src/         # 前端代码（Vue 3 + Element Plus + Vite）
 ```
 
-### Compile and Hot-Reload for Development
+## 技术栈
 
-```sh
+**后端:** Spring Boot 2.7.18 | MyBatis | Apache Shiro | PostgreSQL | Maven
+**前端:** Vue 3 | Vite | Element Plus | Axios | Vue Router
+
+## 功能特性
+
+- 无人机设备 CRUD 管理
+- AI 智能生成设备参数
+- 分页查询、状态筛选
+- 用户登录认证（Shiro Session）
+
+## 快速开始
+
+### 后端
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+### 前端
+```bash
+npm install
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+## 数据库
 
-```sh
-npm run build
-```
+使用 `backend/docs/init-postgresql.sql` 初始化 PostgreSQL 数据库。

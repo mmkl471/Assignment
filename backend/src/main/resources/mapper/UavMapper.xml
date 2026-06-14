@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    UavMapper.xml - MyBatis SQL 映射文件
+
+    所有 SQL 都写在这里
+    接口（UavMapper.java）只定义方法，不写 SQL
+
+    怎么对应？
+    → mapper 的 namespace = 接口全限定名
+    → 每个 SQL 的 id = 接口里的方法名
+-->
+<mapper namespace="com.example.uav.mapper.UavMapper">
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         1. 结果映射：数据库列名（下划线）→ Java 字段名（驼峰）
+    ═══════════════════════════════════════════════════════════════ -->
+    <resultMap id="UavResultMap" type="com.example.uav.domain.entity.Uav">
+        <id     column="id"              property="id"/>
+        <result column="uav_code"        property="uavCode"/>
+        <result column="model"           property="model"/>
+        <result column="manufacturer"    property="manufacturer"/>
+        <result column="max_payload"     property="maxPayload"/>
+        <result column="max_altitude"    property="maxAltitude"/>
+        <result column="max_flight_time" property="maxFlightTime"/>
+        <result column="max_speed"       property="maxSpeed"/>
+        <result column="wingspan"        property="wingspan"/>
+        <result column="weight"          property="weight"/>
+        <result column="status"          property="status"/>
+        <result column="remark"          property="remark"/>
+        <result column="ai_generated"    property="aiGenerated"/>
+        <result column="created_at"      property="createdAt"/>
+        <result column="updated_at"      property="updatedAt"/>
+        <result column="deleted"         property="deleted"/>
+    </resultMap>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         2. 查询列列表（复用片段）
+    ═══════════════════════════════════════════════════════════════ -->
+    <sql id="Base_Column_List">
+        id, uav_code, model, manufacturer, max_payload, max_altitude, max_flight_time,
+        max_speed, wingspan, weight, status, remark, ai_generated, created_at, updated_at, deleted
+    </sql>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         3. 根据 ID 查询单条
+    ═══════════════════════════════════════════════════════════════ -->
+    <select id="selectById" resultMap="UavResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM t_uav
+        WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         4. 根据注册编号查询（用于唯一性校验）
+    ═══════════════════════════════════════════════════════════════ -->
+    <select id="selectByUavCode" resultMap="UavResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM t_uav
+        WHERE uav_code = #{uavCode} AND deleted = 0
+    </select>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         5. 按条件分页查询列表
+    ═══════════════════════════════════════════════════════════════ -->
+    <select id="selectList" parameterType="com.example.uav.domain.query.UavQuery" resultMap="UavResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM t_uav
+        WHERE deleted = 0
+
+        <!-- 动态条件：如果用户输入了型号，就加上搜索条件 -->
+        <if test="model != null and model != ''">
+            AND model LIKE CONCAT('%', #{model}, '%')
+        </if>
+
+        <!-- 动态条件：如果用户输入了编号，就精确匹配 -->
+        <if test="uavCode != null and uavCode != ''">
+            AND uav_code = #{uavCode}
+        </if>
+
+        <!-- 动态条件：如果用户选择了状态，就筛选 -->
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         6. 新增无人机记录
+    ═══════════════════════════════════════════════════════════════ -->
+    <insert id="insert" parameterType="com.example.uav.domain.entity.Uav"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_uav (
+            uav_code, model, manufacturer, max_payload, max_altitude,
+            max_flight_time, max_speed, wingspan, weight, status,
+            remark, ai_generated, created_at, updated_at, deleted
+        ) VALUES (
+            #{uavCode}, #{model}, #{manufacturer}, #{maxPayload}, #{maxAltitude},
+            #{maxFlightTime}, #{maxSpeed}, #{wingspan}, #{weight}, #{status,jdbcType=INTEGER},
+            #{remark}, #{aiGenerated}, #{createdAt}, #{updatedAt}, 0
+        )
+    </insert>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         7. 动态更新：根据 ID 更新无人机信息
+    ═══════════════════════════════════════════════════════════════ -->
+    <update id="updateById" parameterType="com.example.uav.domain.entity.Uav">
+        UPDATE t_uav
+        <set>
+            <if test="model != null and model != ''">model = #{model},</if>
+            <if test="manufacturer != null">manufacturer = #{manufacturer},</if>
+            <if test="maxPayload != null">max_payload = #{maxPayload},</if>
+            <if test="maxAltitude != null">max_altitude = #{maxAltitude},</if>
+            <if test="maxFlightTime != null">max_flight_time = #{maxFlightTime},</if>
+            <if test="maxSpeed != null">max_speed = #{maxSpeed},</if>
+            <if test="wingspan != null">wingspan = #{wingspan},</if>
+            <if test="weight != null">weight = #{weight},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            updated_at = #{updatedAt},
+        </set>
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         8. 逻辑删除（设置 deleted=1）
+    ═══════════════════════════════════════════════════════════════ -->
+    <update id="deleteById">
+        UPDATE t_uav
+        SET deleted = 1, updated_at = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+</mapper>
